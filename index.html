@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis PAI Kelas XI | Semester 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f7f3ec;
+  --surface: #ffffff;
+  --surface2: #f0ece4;
+  --ink: #1a1410;
+  --ink2: #5a4f44;
+  --ink3: #9a8f84;
+  --accent: #c94a2b;
+  --accent-light: #fde8e3;
+  --gold: #b5820a;
+  --gold-light: #fdf4d8;
+  --green: #1a6b3a;
+  --green-light: #e3f4eb;
+  --border: #e0d8ce;
+  --shadow: 0 2px 16px rgba(26,20,16,0.08);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* Subtle paper texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+/* ─── HOME SCREEN ─── */
+#home { padding-top: 60px; }
+
+.home-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.home-eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.home-title {
+  font-family: 'Noto Serif', serif;
+  font-size: clamp(32px, 6vw, 52px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.home-title em { font-style: italic; color: var(--accent); }
+
+.home-desc { font-size: 15px; color: var(--ink2); line-height: 1.7; max-width: 520px; margin-bottom: 36px; }
+
+.topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 36px; }
+@media(max-width:500px) { .topic-grid { grid-template-columns: 1fr; } }
+
+.topic-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.18s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.topic-card.selected { border-color: var(--accent); background: var(--accent-light); }
+.topic-card.selected::after { content: '✓'; position: absolute; top: 12px; right: 14px; font-size: 14px; font-weight: 700; color: var(--accent); }
+
+.topic-icon { font-size: 22px; margin-bottom: 10px; }
+.topic-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
+.topic-card p { font-size: 12px; color: var(--ink3); line-height: 1.5; }
+.topic-card .q-count { font-size: 11px; font-weight: 600; color: var(--accent); margin-top: 8px; display: block; }
+
+.start-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+.btn-start {
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 32px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.18s;
+  letter-spacing: 0.3px;
+}
+.btn-start:hover { background: var(--accent); transform: translateY(-1px); }
+.btn-start:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.start-hint { font-size: 13px; color: var(--ink3); }
+
+/* ─── QUIZ SCREEN ─── */
+#quiz { display: none; padding-top: 32px; }
+
+.quiz-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 12px;
+}
+.quiz-topic-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.quiz-counter {
+  font-family: 'Noto Serif', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.quiz-counter span { color: var(--ink3); font-size: 16px; font-weight: 400; }
+
+/* Progress bar */
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 99px;
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* Question card */
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.q-level {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+.q-level.c1 { background: var(--surface2); color: var(--ink3); }
+.q-level.c2 { background: var(--gold-light); color: var(--gold); }
+.q-level.c3 { background: #e8f0fe; color: #3b5bdb; }
+.q-level.c4 { background: var(--accent-light); color: var(--accent); }
+.q-level.c5 { background: #f3e8ff; color: #7c3aed; }
+
+.q-text {
+  font-family: 'Noto Serif', serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.q-sub { font-size: 13px; color: var(--ink3); line-height: 1.6; margin-bottom: 24px; font-style: italic; }
+
+/* Options */
+.options { display: flex; flex-direction: column; gap: 10px; }
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  width: 100%;
+  font-family: 'DM Sans', sans-serif;
+}
+.option:hover:not(:disabled) { border-color: var(--ink); background: var(--surface); }
+
+.option .opt-letter {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  color: var(--ink2);
+}
+.option .opt-text { font-size: 14px; color: var(--ink); line-height: 1.5; }
+
+/* States */
+.option.correct { border-color: var(--green); background: var(--green-light); }
+.option.correct .opt-letter { background: var(--green); border-color: var(--green); color: #fff; }
+.option.correct .opt-text { color: var(--green); font-weight: 500; }
+
+.option.wrong { border-color: var(--accent); background: var(--accent-light); }
+.option.wrong .opt-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+.option.wrong .opt-text { color: var(--accent); }
+
+.option:disabled { cursor: default; }
+
+/* Explanation */
+.explanation {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  border-left: 3px solid;
+  display: none;
+  animation: slideIn 0.25s ease;
+}
+.explanation.show { display: block; }
+.explanation.correct-exp { background: var(--green-light); border-color: var(--green); }
+.explanation.wrong-exp { background: var(--accent-light); border-color: var(--accent); }
+.explanation.correct-exp .exp-title { color: var(--green); font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.explanation.wrong-exp .exp-title { color: var(--accent); font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.explanation p { font-size: 13px; color: var(--ink2); line-height: 1.7; }
+.explanation strong { color: var(--ink); }
+
+@keyframes slideIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* Nav buttons */
+.quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 12px; }
+
+.btn-nav {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+}
+.btn-nav:hover { border-color: var(--ink); }
+.btn-nav.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn-nav.primary:hover { background: var(--accent); border-color: var(--accent); }
+.btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.score-live { font-size: 13px; color: var(--ink3); }
+.score-live strong { color: var(--green); }
+
+/* ─── RESULT SCREEN ─── */
+#result { display: none; padding-top: 60px; }
+
+.result-header { margin-bottom: 40px; }
+.result-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--ink3); margin-bottom: 12px; }
+.result-title { font-family: 'Noto Serif', serif; font-size: clamp(26px, 5vw, 42px); font-weight: 700; line-height: 1.2; margin-bottom: 12px; }
+
+.result-score-ring {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 32px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow);
+  flex-wrap: wrap;
+}
+.score-big { font-family: 'Noto Serif', serif; font-size: 64px; font-weight: 700; line-height: 1; }
+.score-big.great { color: var(--green); }
+.score-big.ok { color: var(--gold); }
+.score-big.low { color: var(--accent); }
+.score-meta { flex: 1; min-width: 160px; }
+.score-meta .verdict { font-size: 20px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+.score-meta .sub { font-size: 14px; color: var(--ink3); line-height: 1.6; }
+
+.result-breakdown { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 32px; }
+.breakdown-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.breakdown-item .bi-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--ink3); margin-bottom: 6px; }
+.breakdown-item .bi-val { font-family: 'Noto Serif', serif; font-size: 24px; font-weight: 700; }
+.breakdown-item .bi-val.g { color: var(--green); }
+.breakdown-item .bi-val.r { color: var(--accent); }
+
+/* Review */
+.review-header { font-family: 'Noto Serif', serif; font-size: 20px; font-weight: 700; margin-bottom: 16px; color: var(--ink); }
+.review-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 10px;
+}
+.review-item .ri-top { display: flex; align-items: flex-start; gap: 12px; }
+.ri-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+.ri-q { font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.5; flex: 1; }
+.ri-answers { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.ri-your { font-size: 12px; color: var(--accent); }
+.ri-correct { font-size: 12px; color: var(--green); font-weight: 600; }
+.ri-exp-text { font-size: 12px; color: var(--ink3); margin-top: 6px; line-height: 1.6; }
+
+.result-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+.btn-retry { padding: 13px 28px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.btn-retry.primary { background: var(--ink); color: #fff; border: none; }
+.btn-retry.primary:hover { background: var(--accent); }
+.btn-retry.secondary { background: transparent; border: 1.5px solid var(--border); color: var(--ink); }
+.btn-retry.secondary:hover { border-color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="wrap">
+<div id="home">
+  <div class="home-eyebrow">PAI · Kelas XI · Semester 2 · 2025/2026</div>
+  <h1 class="home-title">Kuis<br><em>Pendidikan Agama Islam</em></h1>
+  <p class="home-desc">40 soal berdasarkan kisi-kisi PSAT. Pilih topik yang ingin kamu latih, atau kerjakan semua sekaligus.</p>
+
+  <div class="topic-grid" id="topicGrid">
+    <div class="topic-card selected" data-topic="all" onclick="selectTopic(this)">
+      <div class="topic-icon">📚</div>
+      <h3>Semua Topik</h3>
+      <p>Latihan lengkap mencakup seluruh materi semester ini</p>
+      <span class="q-count">40 soal</span>
+    </div>
+    <div class="topic-card" data-topic="toleransi" onclick="selectTopic(this)">
+      <div class="topic-icon">☀️</div>
+      <h3>Toleransi & Keberagaman</h3>
+      <p>Keberagaman, QS. Yunus:40, sikap toleran</p>
+      <span class="q-count">5 soal</span>
+    </div>
+    <div class="topic-card" data-topic="akhlak" onclick="selectTopic(this)">
+      <div class="topic-icon">🌿</div>
+      <h3>Akhlak Mulia</h3>
+      <p>Iffah, ikhlas, malu, zuhud, riya', namimah</p>
+      <span class="q-count">8 soal</span>
+    </div>
+    <div class="topic-card" data-topic="nikah" onclick="selectTopic(this)">
+      <div class="topic-icon">💍</div>
+      <h3>Pernikahan dalam Islam</h3>
+      <p>Hukum nikah, wali, talak, iddah, rujuk</p>
+      <span class="q-count">27 soal</span>
+    </div>
+  </div>
+
+  <div class="start-row">
+    <button class="btn-start" id="btnStart" onclick="startQuiz()">Mulai Kuis →</button>
+    <span class="start-hint" id="startHint">Kerjakan dengan jujur, ya! 🌙</span>
+  </div>
+</div>
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<div id="quiz">
+  <div class="quiz-topbar">
+    <span class="quiz-topic-label" id="quizTopicLabel">Semua Topik</span>
+    <span class="quiz-counter"><span id="qNum">1</span> <span>/ <span id="qTotal">40</span></span></span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <div class="question-card">
+    <span class="q-level" id="qLevel">C2</span>
+    <div class="q-text" id="qText"></div>
+    <div class="q-sub" id="qSub"></div>
+    <div class="options" id="optionsContainer"></div>
+    <div class="explanation" id="explanation">
+      <div class="exp-title" id="expTitle"></div>
+      <p id="expText"></p>
+    </div>
+  </div>
+
+  <div class="quiz-nav">
+    <div class="score-live">Benar: <strong id="liveSkor">0</strong></div>
+    <button class="btn-nav primary" id="btnNext" onclick="nextQuestion()" style="display:none">Soal Berikutnya →</button>
+    <button class="btn-nav primary" id="btnFinish" onclick="showResult()" style="display:none">Lihat Hasil →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ RESULT ═══════════════ -->
+<div id="result">
+  <div class="result-header">
+    <div class="result-eyebrow">Hasil Kuis</div>
+    <div class="result-title" id="resultTitle">Selamat!</div>
+  </div>
+
+  <div class="result-score-ring">
+    <div class="score-big" id="scoreBig">-</div>
+    <div class="score-meta">
+      <div class="verdict" id="scoreVerdict">-</div>
+      <div class="sub" id="scoreSub">-</div>
+    </div>
+  </div>
+
+  <div class="result-breakdown">
+    <div class="breakdown-item">
+      <div class="bi-label">Benar</div>
+      <div class="bi-val g" id="bdCorrect">0</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="bi-label">Salah</div>
+      <div class="bi-val r" id="bdWrong">0</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="bi-label">Total Soal</div>
+      <div class="bi-val" id="bdTotal">0</div>
+    </div>
+    <div class="breakdown-item">
+      <div class="bi-label">Nilai</div>
+      <div class="bi-val" id="bdScore">0</div>
+    </div>
+  </div>
+
+  <div class="review-header">📋 Review Jawaban</div>
+  <div id="reviewList"></div>
+
+  <div class="result-actions">
+    <button class="btn-retry primary" onclick="retryWrong()">🔁 Ulangi yang Salah</button>
+    <button class="btn-retry secondary" onclick="backHome()">← Pilih Topik Lain</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ─── DATA SOAL ───
+const allQuestions = [
+  // TOLERANSI (5)
+  {
+    topic: 'toleransi',
+    level: 'C2',
+    q: 'Apa tujuan utama Allah SWT menciptakan manusia dalam keberagaman suku, bangsa, dan agama?',
+    sub: '',
+    opts: ['Agar manusia saling bersaing dan menonjolkan diri', 'Agar manusia saling mengenal (ta\'aruf) dan bekerjasama', 'Agar agama yang benar dapat mengalahkan yang lain', 'Agar setiap suku memiliki wilayah kekuasaan sendiri'],
+    ans: 1,
+    exp: 'Allah menciptakan keberagaman agar manusia saling mengenal (ta\'aruf), bukan saling memusuhi. QS. Al-Hujurat:13 menyebutkan hal ini dengan jelas. Keberagaman adalah sunnatullah (hukum alam ilahi) yang harus disyukuri.'
+  },
+  {
+    topic: 'toleransi',
+    level: 'C4',
+    q: 'QS. Yunus ayat 40 menjelaskan bahwa di antara manusia ada yang beriman kepada Al-Qur\'an dan ada yang tidak. Apa pesan utama yang terkandung dalam ayat tersebut?',
+    sub: '',
+    opts: ['Perintah untuk memaksa orang lain masuk Islam', 'Izin untuk menyerang orang yang tidak beriman', 'Tidak ada paksaan dalam beragama; Allah yang akan mengadili', 'Orang yang tidak beriman pasti celaka di dunia'],
+    ans: 2,
+    exp: 'QS. Yunus:40 menegaskan bahwa perbedaan keyakinan adalah kenyataan, dan Allah Maha Mengetahui siapa yang berbuat kerusakan. Pelajarannya: tidak ada paksaan dalam beragama, dan urusan keyakinan diserahkan kepada Allah di hari kiamat.'
+  },
+  {
+    topic: 'toleransi',
+    level: 'C3',
+    q: 'Dina (muslim) dan Maria (kristen) bersahabat baik. Saat Natal, Dina mengucapkan selamat dan membantu Maria membersihkan rumah. Jenis toleransi apa yang diterapkan Dina?',
+    sub: '',
+    opts: ['Sinkretisme agama', 'Toleransi sosial/kemanusiaan', 'Toleransi akidah', 'Asimilasi budaya'],
+    ans: 1,
+    exp: 'Dina menerapkan toleransi sosial — menghormati dan membantu sesama manusia tanpa mencampuri urusan ibadah/akidah. Mengucapkan selamat dan membantu kebutuhan sosial bukan termasuk ikut beribadah. Ini berbeda dengan sinkretisme yang mencampuradukkan agama.'
+  },
+  {
+    topic: 'toleransi',
+    level: 'C2',
+    q: 'Manakah sikap toleran yang benar terhadap perbedaan keyakinan menurut Islam?',
+    sub: '',
+    opts: ['Mengikuti sebagian ritual agama lain agar lebih akrab', 'Menghormati hak mereka beribadah tanpa ikut serta dalam ritualnya', 'Menganggap semua agama sama benarnya', 'Menghindari bergaul dengan orang berbeda agama'],
+    ans: 1,
+    exp: 'Toleransi Islam berarti menghargai hak orang lain tanpa membenarkan keyakinannya. QS. Al-Kafirun:6 "Untukmu agamamu, untukku agamaku" menjadi dasar. Kita bisa berteman baik dengan non-muslim tanpa harus mengikuti ibadahnya.'
+  },
+  {
+    topic: 'toleransi',
+    level: 'C4',
+    q: 'Di sebuah desa, terdapat masjid, gereja, dan pura yang berdampingan dan berjalan rukun selama puluhan tahun. Apa hikmah utama dari fenomena ini?',
+    sub: '',
+    opts: ['Semua agama mengajarkan hal yang sama persis', 'Agama tidak penting selama rukun', 'Islam, Kristen, dan Hindu memiliki Tuhan yang sama', 'Indonesia mewujudkan toleransi sejati sebagai rahmatan lil \'alamin'],
+    ans: 3,
+    exp: 'Fenomena ini menggambarkan Islam sebagai rahmatan lil \'alamin (rahmat bagi seluruh alam). Masing-masing umat dapat beribadah dengan tenang tanpa saling mengganggu. Ini bukan berarti semua agama sama, melainkan saling menghormati dalam kehidupan bermasyarakat.'
+  },
+
+  // AKHLAK (8)
+  {
+    topic: 'akhlak',
+    level: 'C2',
+    q: 'Istilah apa yang digunakan untuk sikap terpuji yang menjaga seseorang dari perbuatan dosa dengan cara menahan hawa nafsu dan menjaga kesucian diri?',
+    sub: '',
+    opts: ['Zuhud', 'Iffah', 'Wara\'', 'Qana\'ah'],
+    ans: 1,
+    exp: 'Iffah adalah sikap menahan diri dari segala yang haram dan menjaga kehormatan/kesucian diri. Seseorang yang berifah mampu menolak godaan hawa nafsu baik dalam pandangan, ucapan, maupun perbuatan.'
+  },
+  {
+    topic: 'akhlak',
+    level: 'C4',
+    q: 'Berikut ini adalah dampak dari perilaku menjaga kehormatan diri (iffah), KECUALI...',
+    sub: '',
+    opts: ['Dihormati dan dipercaya oleh orang lain', 'Terhindar dari fitnah dan penyakit sosial', 'Merasa lebih suci dari orang lain sehingga mer
